@@ -20,6 +20,8 @@ jobs:
           file assets/carta-gifts-logo.png
       - name: Create white footer logo without altering the original
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y imagemagick
           convert assets/carta-gifts-logo.png -alpha on -fuzz 1% -transparent white -fill white -colorize 100% assets/carta-gifts-logo-white.png
       - name: Use the exact downloaded logo
         run: |
