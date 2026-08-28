@@ -12,3 +12,5 @@ npm run dev
 ```
 
 Static Vite site; deployable to Vercel, Netlify, Cloudflare Pages, or GitHub Pages.
+
+<!-- Exact Carta Gifts logo installation workflow is maintained in .github/workflows/exact-carta-logo.yml. -->
