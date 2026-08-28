@@ -1,0 +1,41 @@
+name: Install exact Carta Gifts logo
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  logo:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download exact logo from Kommodo
+        run: |
+          mkdir -p assets
+          curl -L --fail --retry 3 'https://plain-apac-prod-public.komododecks.com/202608/28/A7zVmOj4vqOzgoayzOA9/image.png' -o assets/carta-gifts-logo.png
+          file assets/carta-gifts-logo.png
+      - name: Create white footer logo without altering the original
+        run: |
+          convert assets/carta-gifts-logo.png -alpha on -fuzz 1% -transparent white -fill white -colorize 100% assets/carta-gifts-logo-white.png
+      - name: Use the exact downloaded logo
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('index.html')
+          s = p.read_text()
+          s = s.replace('data:image/png;base64,LOGO_DATA_PLACEHOLDER', 'assets/carta-gifts-logo.png', 1)
+          s = s.replace('data:image/png;base64,LOGO_DATA_PLACEHOLDER', 'assets/carta-gifts-logo-white.png', 1)
+          p.write_text(s)
+          PY
+      - name: Commit logo update
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/carta-gifts-logo.png assets/carta-gifts-logo-white.png index.html
+          git diff --cached --quiet && exit 0
+          git commit -m 'Use exact Carta Gifts logo and white footer logo'
+          git push
